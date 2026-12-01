@@ -22,4 +22,6 @@ HA（AIONEXO）サポート終了に伴い、Bloom Studios の AI 協働の正�
 
 ## 一言で
 
-GitHub 上の Issue / PR やり取りは HyperAION 側にゼロ。移行の本丸は **ローカル記憶（ERINYS）・tasks・Slack 等の個人資産** と、**今後の協働場所を bloom-studios に固定すること**。
+GitHub 上の Issue / PR は HyperAION 側にゼロ。  
+やることの中心は **今後の作業場所を bloom-studios にすること**。  
+PC 上にだけ残っているメモがある人だけ、[export-checklist.md](./export-checklist.md) を見る（無ければスキップでよい）。

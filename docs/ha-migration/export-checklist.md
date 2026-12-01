@@ -1,84 +1,102 @@
-# ローカル資産エクスポートチェックリスト
+# 手元でやる退避（やさしい版）
 
-Cloud Agent からは HyperAION の clone も ERINYS DB も取れない。**手元マシンで実行**する。
+## まず結論
 
-## 1. HyperAION 作業ディレクトリ
+**やらなくていいことが多いです。**
 
-手元の HyperAION clone を特定する（例: `~/HyperAION`）。
+Cloud Agent が「手元で退避して」と言ったのは次の意味です。
 
-```bash
-# 個人データ（gitignored 想定）の有無
-ls -la tasks/ 2>/dev/null
-ls -la outputs/ 2>/dev/null
-ls -la .mcp.json .env 2>/dev/null
-test -f tasks/todo.md && echo "todo.md exists"
-test -f tasks/lessons.md && echo "lessons.md exists"
-test -f tasks/HANDOVER.md && echo "HANDOVER.md exists"
-```
+> HyperAION を PC 上で使っていたときに、**GitHub に上がっていないメモや記憶**が残っている可能性がある。  
+> それが消えると困るなら、自分の PC でコピーを残して。  
+> このエージェントはあなたの PC の中身を見られない。
 
-退避先例（private）:
+使っていなかった・残したいものがないなら、**このチェックリストはスキップして OK** です。
+
+---
+
+## 用語（これだけ）
+
+| 言葉 | 普通の意味 |
+|:--|:--|
+| ERINYS | HyperAION が「前の会話の覚え書き」を溜めていた仕組み（だいたい PC の `~/.erinys/`） |
+| `tasks/` | HyperAION フォルダ内の ToDo・学び・引き継ぎメモ（GitHub に載らないことが多い） |
+| Slack `#hyperaion` | HA サポート用チャンネル。使い方の質問や決定が残っていることがある |
+| private 退避 | **公開の bloom-studios に上げず**、自分の PC / 社内ドライブなどにコピーを残すこと |
+
+---
+
+## 判断フロー
+
+### A. HyperAION を自分の PC でほとんど使っていなかった
+
+→ **何もしなくてよい。** 今後は bloom-studios で進めれば十分。
+
+### B. 使っていたが、残したいメモはない
+
+→ **何もしなくてよい。**（消えても困らない）
+
+### C. 使っていて、過去の決定や作業メモを残したい
+
+→ 下の「やること」だけやる。コマンドが分からなければ、エクスプローラでフォルダを探してコピーで十分。
+
+---
+
+## やること（C の人だけ）
+
+### 1. HyperAION のフォルダを探す
+
+PC のどこかに `HyperAION` というフォルダがあるはずです（例: `~/HyperAION`）。
+
+その中に次があればコピー対象です。
+
+- `tasks/`（todo・lessons・HANDOVER など）
+- `outputs/`（成果物）
+
+コピー先の例（自分の PC 内で OK）:
 
 ```text
-~/bloom-archive/ha-local-YYYYMMDD/
-  tasks/
-  outputs/
-  mcp.json.sanitized   # 秘密を消した設定控え
-  notes/
+~/Documents/bloom-archive/ha-local-20261201/
 ```
 
-公開の `bloom-studios` には秘密・ライセンス対象コードを置かない。業務メモだけ必要なら `docs/` へ手動で選別コミットする。
+**bloom-studios（公開）にそのまま上げない。** 必要なメモだけ後から選んで `docs/` に書いてよい。
 
-## 2. ERINYS 記憶
+### 2. ERINYS（覚え書き DB）
 
-```bash
-# 典型パス
-ls -la ~/.erinys/memory.db
-
-# HyperAION 同梱 CLI がある場合（手元 clone 内）
-python3 .agent/scripts/erinys_cli.py health --project HyperAION --json
-# Obsidian 向けエクスポートがある場合
-python3 .agent/scripts/export_erinys_to_obsidian.py
-```
-
-退避:
+次のファイルがあれば、それも同じ archive フォルダへコピー。
 
 ```text
-~/bloom-archive/erinys-YYYYMMDD/
-  memory.db
-  export/   # markdown / json があれば
+~/.erinys/memory.db
 ```
 
-## 3. Slack `#hyperaion` と関連スレッド
+無い・分からない → スキップでよい。  
+（無い＝そもそも記憶機能を使っていなかった、という意味）
 
-サポート終了前に:
+### 3. Slack `#hyperaion`
 
-1. `#hyperaion` の重要スレッドをエクスポート（Slack 公式 export または手動コピー）
-2. 決定事項だけを `docs/ha-migration/decisions/` に要約して残す（この PR では空ディレクトリのみ用意）
+- チャンネルを使っていなかった → スキップ
+- 使っていた → 重要なやり取りだけスクショ or コピペで残す
+- あとで見返したい決定だけ、`docs/ha-migration/decisions/` に短く書いてもよい（任意）
 
-## 4. MCP / 環境変数
+### 4. パスワードや API キー
 
-```bash
-# 秘密はコピーしない。キー名の一覧だけ残す
-grep -E '^[A-Z_]+=' ~/.env.ha | cut -d= -f1 > ~/bloom-archive/env-keys.txt
-```
+`~/.env.ha` などにキーが入っていることがあります。  
+**中身はコピーしない。** 「何のキーを使っていたか」だけ覚えている／メモする程度で十分。
 
-bloom-studios の Cursor Cloud では必要なシークレットを Cursor Secrets 側で再登録する。
+---
 
-## 5. Cursor エージェント履歴
+## やらなくていいこと
 
-既に bloom-studios 上にあるもの:
+- HyperAION のプログラム本体を bloom-studios にアップロードする
+- 全部を完璧にバックアップする（困りそうなものだけでよい）
+- Cloud Agent に「手元のファイルを見て」と頼む（見られない）
 
-| エージェント | URL | 内容 |
-|:--|:--|:--|
-| OPENRECカジュアルゲーム事業 | https://cursor.com/agents/bc-a970375a-6f82-4da9-baae-b2c9bcc2d0e1 | OPENREC 企画 P0 クローズ + PPTX |
-| 本移行 | https://cursor.com/agents/bc-e85d675f-b0d8-46c4-8f1d-90076f8e8013 | HA→bloom 移行 |
+---
 
-HyperAION リポ紐付けの Cloud Agent は、この環境スコープでは検出されなかった。手元 Cursor / Claude Code / Codex のチャット履歴は各ツールのエクスポート手段で退避する。
+## 完了の目安
 
-## 完了判定
+「消えたら困るものが、自分の PC か社内ドライブに残っている」なら完了です。  
+チェックボックスは任意です。
 
-- [ ] `tasks/` / `lessons` / `HANDOVER` を private アーカイブへコピーした
-- [ ] ERINYS DB（または markdown export）を退避した
-- [ ] Slack 重要決定を要約した
-- [ ] `~/.env.ha` のキー名一覧を残し、秘密本体はコピーしていない
-- [ ] HyperAION 本体を **公開** bloom-studios に push していないことを確認した
+- [ ] （任意）tasks などを archive にコピーした
+- [ ] （任意）`.erinys/memory.db` があったのでコピーした
+- [ ] （任意）Slack の重要メモを残した
